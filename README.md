@@ -224,6 +224,7 @@ make diff   # diferencial: javac/java vs php, comparando stdout
 make project # projeto multi-arquivo: javac/java vs run.php
 make check  # test + diff + project + lint
 make demo   # diferencial só do Banco
+make test-antigos # exemplos dos PDFs das apresentações anteriores
 ```
 
 O teste diferencial compila o `.java`, executa, transpila, roda `php -l`,
@@ -243,6 +244,31 @@ php build/BancoMenu/BancoMenu.php < examples/BancoMenu.in
 ```
 
 O caso também está no diff com `BancoMenu.in`.
+
+## Apresentação
+
+A pasta `apresentacao/` reúne o deck de 10 minutos e o material de apoio:
+
+- `Transpilador-Java-PHP.pptx` — slides prontos, com notas do apresentador.
+- `roteiro.md` — falas, divisão entre os quatro e plano B.
+- `demo.sh` — executa Java e PHP na mesma sequência da apresentação.
+- `saidas-demo.txt` — saídas capturadas para o plano B.
+- `preview/` — prévias PNG de cada slide e `deck-preview.pdf`.
+- `exemplos-anteriores/` — versões executáveis dos exemplos dos PDFs antigos,
+  testadas separadamente com `make test-antigos`.
+
+```bash
+./apresentacao/demo.sh            # demo com pausa
+PAUSA=0 ./apresentacao/demo.sh    # ensaio sem pausa
+make test-antigos                 # exemplos dos PDFs antigos (13 casos)
+```
+
+Para regerar o deck depois de editar `build_deck.py`:
+
+```bash
+.venv/bin/pip install -e '.[deck]'
+.venv/bin/python apresentacao/build_deck.py
+```
 
 ## Exemplo
 

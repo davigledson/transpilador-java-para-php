@@ -1,0 +1,29 @@
+.venv/bin/python scripts/diff_test.py apresentacao/exemplos-anteriores/*.java
+[Condicional]
+  OK
+[DesvioFluxo]
+  OK
+[Escopo]
+  OK
+[ExemploTipos]
+  OK
+[Expressoes]
+  OK
+[HelloWorld]
+  OK
+[Lacos]
+  OK
+[PalavrasChave]
+  OK
+[PontoFlutuante]
+  OK
+[Primitivos]
+  OK
+[ReferenciasCompartilhadas]
+  OK
+[SwitchDia]
+  OK
+[WhileDoWhile]
+  OK
+
+13/13 caso(s) OK

@@ -2,8 +2,9 @@ PYTHON ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 FILE ?= examples/Banco.java
 OUT ?= build/demo
+ANTIGOS ?= apresentacao/exemplos-anteriores
 
-.PHONY: install test diff project demo transpile check lint clean
+.PHONY: install test diff project demo transpile check lint clean test-antigos
 
 install:
 	python3 -m venv .venv
@@ -26,6 +27,9 @@ lint:
 
 demo:
 	$(PYTHON) scripts/diff_test.py $(FILE)
+
+test-antigos:
+	$(PYTHON) scripts/diff_test.py $(ANTIGOS)/*.java
 
 transpile:
 	$(PYTHON) -m transpilador $(FILE) -o $(OUT)

@@ -1,0 +1,229 @@
+
+============================================================
+### Hello — Java
+============================================================
+
+Olá, transpilador!
+
+============================================================
+### Hello — teste diferencial Java×PHP
+============================================================
+
+.venv/bin/python scripts/diff_test.py examples/Hello.java
+[Hello]
+  OK
+
+1/1 caso(s) OK
+
+============================================================
+### Escolhas — Java
+============================================================
+
+um
+dois ou tres
+dois ou tres
+outro
+B
+
+============================================================
+### Escolhas — teste diferencial Java×PHP
+============================================================
+
+.venv/bin/python scripts/diff_test.py examples/Escolhas.java
+[Escolhas]
+  OK
+
+1/1 caso(s) OK
+
+============================================================
+### BancoLista — Java
+============================================================
+
+Ana: 110.0
+Bia: 260.0
+Caio: 310.0
+Total: 680.0 / contas=3
+
+============================================================
+### BancoLista — teste diferencial Java×PHP
+============================================================
+
+.venv/bin/python scripts/diff_test.py examples/BancoLista.java
+[BancoLista]
+  OK
+
+1/1 caso(s) OK
+
+============================================================
+### SwitchPatterns — Java
+============================================================
+
+circulo grande
+C
+quadrado 3.0
+Q
+nulo
+N
+circulo 0.5
+C
+
+============================================================
+### SwitchPatterns — teste diferencial Java×PHP
+============================================================
+
+.venv/bin/python scripts/diff_test.py examples/SwitchPatterns.java
+[SwitchPatterns]
+  OK
+
+1/1 caso(s) OK
+
+============================================================
+### Projeto multi-arquivo — make project
+============================================================
+
+.venv/bin/python scripts/project_test.py
+[projeto] OK
+  saída: Ana: 100.0
+Bia: 200.0 (limite 50.0)
+erro: saldo insuficiente para Ana
+fim
+nomes: 2/Ana
+tags: 2
+saldos: 200
+optional: true/Ana
+vazio: padrao
+texto: x
+rep: abab
+fmt: A-3
+clamp: 10
+  php: /home/davi/Documentos/projetos/transpilador-java-para-php/build/project/php
+
+============================================================
+### Projeto multi-arquivo — execução do PHP gerado
+============================================================
+
+Ana: 100.0
+Bia: 200.0 (limite 50.0)
+erro: saldo insuficiente para Ana
+fim
+nomes: 2/Ana
+tags: 2
+saldos: 200
+optional: true/Ana
+vazio: padrao
+texto: x
+rep: abab
+fmt: A-3
+clamp: 10
+
+============================================================
+### Suíte completa — make check
+============================================================
+
+.venv/bin/python -m pytest -q
+........................................................................ [ 46%]
+........................................................................ [ 92%]
+...........                                                              [100%]
+155 passed in 14.22s
+.venv/bin/python scripts/diff_test.py
+[Animais]
+  OK
+[Anotacoes]
+  OK
+[Banco]
+  OK
+[BancoLista]
+  OK
+[BancoMenu]
+  OK
+[Biblioteca21]
+  OK
+[Calculadora]
+  OK
+[Casts]
+  OK
+[Classes]
+  OK
+[Conjunto]
+  OK
+[Conta]
+  OK
+[Enums]
+  OK
+[Escolhas]
+  OK
+[Estoque]
+  OK
+[Excecoes]
+  OK
+[FizzBuzz]
+  OK
+[Formas]
+  OK
+[Funcionarios]
+  OK
+[Hello]
+  OK
+[HerancaConta]
+  OK
+[Lambdas]
+  OK
+[Leitura]
+  OK
+[MapaBanco]
+  OK
+[Moderno]
+  OK
+[PatternInstanceof]
+  OK
+[Records]
+  OK
+[Recursos]
+  OK
+[Sealed]
+  OK
+[SwitchModerno]
+  OK
+[SwitchPatterns]
+  OK
+[Textos]
+  OK
+[Utilitarios]
+  OK
+[Variaveis]
+  OK
+[Vetores]
+  OK
+
+34/34 caso(s) OK
+.venv/bin/python scripts/project_test.py
+[projeto] OK
+  saída: Ana: 100.0
+Bia: 200.0 (limite 50.0)
+erro: saldo insuficiente para Ana
+fim
+nomes: 2/Ana
+tags: 2
+saldos: 200
+optional: true/Ana
+vazio: padrao
+texto: x
+rep: abab
+fmt: A-3
+clamp: 10
+  php: /home/davi/Documentos/projetos/transpilador-java-para-php/build/project/php
+.venv/bin/python -m compileall -q src
+for f in runtime/php/*.php; do php -l "$f" || exit 1; done
+No syntax errors detected in runtime/php/AutoCloseable.php
+No syntax errors detected in runtime/php/bootstrap.php
+No syntax errors detected in runtime/php/JArrayList.php
+No syntax errors detected in runtime/php/JCast.php
+No syntax errors detected in runtime/php/JClass.php
+No syntax errors detected in runtime/php/JHashMap.php
+No syntax errors detected in runtime/php/JHashSet.php
+No syntax errors detected in runtime/php/JMath.php
+No syntax errors detected in runtime/php/JOptional.php
+No syntax errors detected in runtime/php/JScanner.php
+No syntax errors detected in runtime/php/JStream.php
+No syntax errors detected in runtime/php/JString.php
+No syntax errors detected in runtime/php/JSystem.php
