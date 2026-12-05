@@ -1,0 +1,15 @@
+=== 4 exemplos corretos ===
+ACEITA  SILVA, M. A.                                     [OK]
+ACEITA  ALVES FILHO, S.                                  [OK]
+ACEITA  SOUZA, J. da S. e.                               [OK]
+ACEITA  ALVES FILHO, S. SOUZA, J. da. S. e.              [OK]
+
+=== 4 exemplos incorretos ===
+REJEITA A, S.                                            [OK]
+REJEITA SILVA                                            [OK]
+REJEITA Silva, M. A.                                     [OK]
+REJEITA SILVA, M                                         [OK]
+
+=== Outros casos do enunciado ===
+ACEITA  SILVA, M. A. et al.                              [OK]
+REJEITA SILVA M. A.                                      [OK]

@@ -1,0 +1,39 @@
+Aceitas:
+'a[]': ACEITA
+'a[c]': ACEITA
+'a[:]': ACEITA
+'a[c:]': ACEITA
+'a[:c]': ACEITA
+'a[c:c]': ACEITA
+'a[c:][c]': ACEITA
+'a[a[c:]]': ACEITA
+
+Rejeitadas:
+'': REJEITADA — posição 1: esperava 'a', encontrou '$'
+'a': REJEITADA — posição 2: esperava '[', encontrou '$'
+'a[': REJEITADA — posição 3: esperava ']', encontrou '$'
+'a]': REJEITADA — posição 2: esperava '[', encontrou ']'
+'a[c::]': REJEITADA — posição 5: esperava ']', encontrou ':'
+'a[c]x': REJEITADA — posição 5: esperava '$', encontrou 'x'
+'a[][]:c:c': REJEITADA — posição 6: esperava '$', encontrou ':'
+
+Trace de a[c:][c]:
+'a[c:][c]': ACEITA
+  01. S -> a [ A ] S'
+  02. consome 'a'
+  03. consome '['
+  04. A -> B
+  05. B -> C : C
+  06. C -> c
+  07. consome 'c'
+  08. consome ':'
+  09. C -> λ
+  10. consome ']'
+  11. S' -> [ A ] S'
+  12. consome '['
+  13. A -> B
+  14. B -> C
+  15. C -> c
+  16. consome 'c'
+  17. consome ']'
+  18. S' -> λ
