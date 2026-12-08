@@ -1,8 +1,9 @@
 # Transpilador Java → PHP
 
 **Disciplina:** Compiladores e Paradigmas de Programação<br>
-**Autor(es):** ______________________________<br>
-**Data:** novembro de 2026
+**Autor(es):** Davi Gledson, Bruno Eduardo, João Heitor e Gabriel Oliveira<br>
+**Data:** dezembro de 2026<br>
+**Repositório:** <https://github.com/davigledson/transpilador-java-para-php>
 
 ## Resumo
 
@@ -20,7 +21,7 @@ pattern matching em `switch`, class literals, text blocks, declaração/uso de
 anotações e `package`/`import`
 mapeados para namespace/use do PHP, além de `List.of`/`Set.of`/`Map.of`,
 `Optional` e métodos Java 21 de `String`/`Math`. O resultado é validado por
-155 testes unitários, 34 programas no teste
+155 testes unitários, 35 programas no teste
 diferencial Java×PHP e um teste de projeto multi-arquivo, todos executados
 por `make check` e pelo CI.
 
@@ -53,6 +54,26 @@ Java completo é inviável em um semestre e desnecessário para demonstrar os
 conceitos. A estratégia adotada foi um **corte vertical**: implementar um
 subconjunto pequeno, porém completo, de ponta a ponta, e ampliá-lo em fases.
 Assim, cada fase tem um exemplo executável, testes e documentação.
+
+### 1.4 Por que este trabalho é útil
+
+O trabalho não é um exercício artificial de troca de sintaxe. Ele ataca um
+problema real: **reaproveitar código Java em um ambiente onde PHP é a língua
+franca**, como hospedagem compartilhada, APIs e sites. Nesses cenários, o
+deploy de PHP é copiar arquivos, enquanto rodar uma JVM costuma exigir um
+serviço à parte. Transpilar permite levar a regra de negócio — algoritmos,
+validações e modelos — sem reescrever tudo à mão e sem manter duas versões
+divergentes.
+
+O segundo ganho é didático. Fazer o caminho completo, do `.java` ao `.php`
+executável, força a enfrentar exatamente as decisões de um compilador:
+precedência, escopos, tipos, conversão de valores e diferenças de biblioteca.
+O teste diferencial fecha o ciclo: se o PHP gerado não produz a mesma saída do
+Java, alguma decisão de tradução está errada.
+
+Por isso o recorte é honesto e verificável: não se promete traduzir Spring,
+threads ou reflection; promete-se traduzir um subconjunto com semântica
+preservada e provar isso com 35 programas.
 
 ## 2. Fundamentação
 
@@ -150,7 +171,10 @@ As lacunas foram tratadas com quatro estratégias:
 
 ## 4. Gramática e front-end
 
-A gramática completa está em [`docs/gramatica.md`](gramatica.md). Um recorte:
+A gramática completa está em [`docs/gramatica.md`](gramatica.md). A lista de
+tokens reconhecidos pelo lexer — palavras reservadas, literais e símbolos —
+está no [Apêndice A](#apêndice-a--tokens-da-análise-léxica). Um recorte da
+gramática:
 
 ```ebnf
 program        := package_opt imports_opt top_decl_list
@@ -301,21 +325,40 @@ AST tipada
 | `JCast` | casts de referência |
 | `JClass` | class literals mínimos |
 
-### 5.7 CLI e modo projeto
+### 5.7 Instalação, CLI e modo projeto
+
+Pré-requisitos: Python 3.10+, JDK 21 (para o teste diferencial) e PHP 8.1+.
 
 ```bash
-# arquivo único
+# instalação (cria .venv e instala o pacote em modo editável)
+make install
+
+# suíte completa: testes unitários + diff + projeto + lint
+make check
+```
+
+Uso da CLI:
+
+```bash
+# arquivo único: gera build/Pessoa/Pessoa.php
 transpilar Pessoa.java -o build/Pessoa
 php build/Pessoa/Pessoa.php
 
-# projeto
+# projeto: gera build/project/php/run.php
 transpilar src/ -o build/project --main Main
-php build/project/run.php
+php build/project/php/run.php
+
+# inspecionar sem executar
+transpilar Pessoa.java --dump-ast
+transpilar Pessoa.java --dump-php
 ```
 
 No modo projeto, a pasta é varrida recursivamente, os tipos são coletados
 globalmente, a análise semântica é única e o `bootstrap.php` indexa as
 classes por nome qualificado.
+
+Os exemplos da primeira unidade foram adaptados para arquivos executáveis e
+são verificados por `make test-antigos` (13/13).
 
 ## 6. Testes e resultados
 
@@ -342,15 +385,15 @@ make check
 
 ```text
 155 testes unitários
-34/34 casos no diff Java×PHP
+35/35 casos no diff Java×PHP
 [projeto] OK
 php -l em todo o runtime
 ```
 
 ### 6.3 Corpus
 
-O corpus cobre: `Hello`, `Calculadora`, `FizzBuzz`, `Vetores`, `Textos`,
-`Utilitarios`, `Conta`, `Banco`, `HerancaConta`, `Animais`, `Formas`,
+O corpus cobre: `Hello`, `Calculadora`, `Requisitos`, `FizzBuzz`, `Vetores`,
+`Textos`, `Utilitarios`, `Conta`, `Banco`, `HerancaConta`, `Animais`, `Formas`,
 `BancoLista`, `Leitura`, `MapaBanco`, `Conjunto`, `Excecoes`, `Escolhas`,
 `Enums`, `Lambdas`, `BancoMenu`, `Moderno`, `Casts`, `Classes`, `Estoque`,
 `Funcionarios`, `Variaveis`, `SwitchModerno`, `PatternInstanceof`, `Recursos`,
@@ -456,7 +499,56 @@ verificável e permite explicar cada escolha.
 - ts2php. https://github.com/searchfe/ts2php
 - cs2php. https://github.com/isukces/cs2php
 
-## Apêndice A — Comandos
+## Apêndice A — Tokens da análise léxica
+
+<!-- TOKENS:BEGIN -->
+O lexer reconhece **53 palavras reservadas**, **4 formas de literal**, **35 símbolos** e dois tipos de identificador. As tabelas abaixo são geradas a partir de `src/transpilador/lexer.py` (`scripts/gen_tokens_doc.py`).
+
+### Palavras reservadas
+
+| Categoria | Palavras (lexema → token) |
+|---|---|
+| Tipos | `int` (INT), `double` (DOUBLE), `boolean` (BOOLEAN), `char` (CHAR), `String` (STRING), `long` (LONG), `float` (FLOAT), `byte` (BYTE), `short` (SHORT), `void` (VOID) |
+| Declarações e modificadores | `class` (CLASS), `interface` (INTERFACE), `enum` (ENUM), `record` (RECORD), `package` (PACKAGE), `import` (IMPORT), `extends` (EXTENDS), `implements` (IMPLEMENTS), `permits` (PERMITS), `sealed` (SEALED), `non-sealed` (NON_SEALED), `abstract` (ABSTRACT), `final` (FINAL), `static` (STATIC), `public` (PUBLIC), `private` (PRIVATE), `protected` (PROTECTED), `var` (VAR) |
+| Controle de fluxo | `if` (IF), `else` (ELSE), `while` (WHILE), `do` (DO), `for` (FOR), `switch` (SWITCH), `case` (CASE), `default` (DEFAULT), `when` (WHEN), `yield` (YIELD), `return` (RETURN), `break` (BREAK), `continue` (CONTINUE) |
+| Exceções | `try` (TRY), `catch` (CATCH), `finally` (FINALLY), `throw` (THROW), `throws` (THROWS) |
+| Valores literais | `true` (TRUE), `false` (FALSE), `null` (NULL) |
+| Objetos e tipos | `new` (NEW), `this` (THIS), `super` (SUPER), `instanceof` (INSTANCEOF) |
+
+### Literais
+
+| Token | Forma aceita | Exemplos |
+|---|---|---|
+| `INT_LIT` | inteiro decimal (`\d+`); hexa e binário não são aceitos | `0`, `42`, `2026` |
+| `DOUBLE_LIT` | decimal com ponto e/ou expoente | `3.14`, `.5`, `1e9`, `2.0E-3` |
+| `CHAR_LIT` | caractere entre aspas simples, com escapes Java | `'A'`, `'\n'`, `'\''` |
+| `STRING_LIT` | string entre aspas duplas, com escapes Java | `"Olá"`, `"linha\n"` |
+| `STRING_LIT` | text block (`"""…"""`), normalizado para string | `"""texto com várias linhas"""` |
+
+### Símbolos
+
+| Categoria | Lexema (token) |
+|---|---|
+| Aritméticos | `+` (PLUS), `-` (MINUS), `*` (TIMES), `/` (DIV), `%` (MOD) |
+| Atribuição | `=` (ASSIGN), `+=` (PLUS_ASSIGN), `-=` (MINUS_ASSIGN), `*=` (TIMES_ASSIGN), `/=` (DIV_ASSIGN) |
+| Incremento | `++` (INC), `--` (DEC) |
+| Relacionais | `==` (EQ), `!=` (NE), `<` (LT), `<=` (LE), `>` (GT), `>=` (GE) |
+| Lógicos | `&&` (AND), `||` (OR), `!` (NOT), `|` (BITOR) |
+| Pontuação e acesso | `.` (DOT), `,` (COMMA), `;` (SEMI), `(` (LPAREN), `)` (RPAREN), `{` (LBRACE), `}` (RBRACE), `[` (LBRACKET), `]` (RBRACKET), `:` (COLON), `?` (QUESTION), `@` (AT), `->` (ARROW) |
+
+### Identificadores
+
+- `ID`: `[A-Za-z_][A-Za-z0-9_]*` que não é palavra reservada.
+- `TYPEID`: mesmo formato, mas o nome foi coletado na passada prévia como classe, interface, enum, record ou anotação. É o que separa `Conta c` (declaração) de `contas[i]` (indexação).
+
+### Ignorados pelo lexer
+
+- Espaços, tabs, `\r` e `\f`; quebras de linha são contadas para linha/coluna.
+- Comentários `// …` e `/* … */`.
+- Argumentos de anotações são substituídos por espaços antes da tokenização, preservando linha e coluna; a anotação continua sendo lida e ignorada.
+<!-- TOKENS:END -->
+
+## Apêndice B — Comandos
 
 ```bash
 make install
@@ -467,7 +559,7 @@ make check
 make demo
 ```
 
-## Apêndice B — Estrutura
+## Apêndice C — Estrutura
 
 ```text
 src/transpilador/   lexer, parser, ast, semantico, codegen, cli
@@ -481,7 +573,7 @@ scripts/            diff_test.py, project_test.py
 docs/               escopo, gramática, decisões, reuso
 ```
 
-## Apêndice C — Reuso
+## Apêndice D — Reuso
 
 O registro de fontes, licenças e adaptações está em
 [`docs/reuso.md`](reuso.md). Nenhum transpilador completo foi copiado; a

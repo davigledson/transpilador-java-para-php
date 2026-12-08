@@ -1,7 +1,9 @@
 # Gramática do subconjunto
 
 A gramática é implementada em `src/transpilador/parser.py` com PLY/yacc
-(LALR(1)). Abaixo, a versão em EBNF que serve de contrato.
+(LALR(1)). Abaixo, a versão em EBNF que serve de contrato. A lista de tokens
+reconhecidos (palavras reservadas, literais e símbolos) está no
+[Apêndice A do relatório](relatorio.md#apêndice-a--tokens-da-análise-léxica).
 
 ```ebnf
 program        := package_opt imports_opt top_decl_list
